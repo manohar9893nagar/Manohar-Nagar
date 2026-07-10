@@ -1,0 +1,147 @@
+.gift-banner {
+    position: relative;
+    overflow: hidden;
+    height: var(--banner-height);
+}
+
+.section-custom-gift-banner {
+    --banner-height: 760px;
+}
+
+.gift-banner__bg {
+    position: absolute;
+    inset: 0;
+}
+
+.gift-banner__image {
+    width: 100%;
+    height: 100%;
+    object-fit: inherit;
+}
+.banner-top-content {
+    margin: 0 auto;
+    padding: 0 40px;
+    background: #F5F5F5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+        align-items: center;
+}
+.logo-part, .headtext, .headtext {
+    flex: 1;
+}
+a.gift-banner__btn.custom-button.yellow {
+    background: #FFF544;
+    color: #000;
+    text-transform: uppercase;
+    margin: 10px 0;
+}
+.gift-banner__wrapper {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 5rem 7rem 4rem;
+}
+.gift-banner__btn:hover span.button-arrow {
+    left: 10px;
+    transition: .3s;
+}
+span.button-arrow {
+    left: 5px;
+    position: relative;
+    transition: .3s;
+
+}
+span.button-arrow {
+    padding-left: 10px;
+}
+.gift-banner__content {
+    max-width: 520px;
+}
+
+.gift-banner__content h1 {
+    font-size:70px;
+    line-height:1;
+    margin-bottom:25px;
+    font-weight:500;
+}
+
+.gift-banner__text {
+    font-size:20px;
+    line-height:1.7;
+    margin-bottom:40px;
+}
+
+.gift-banner__btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:#000;
+    color:#fff;
+    padding:18px 42px;
+    text-decoration:none;
+    letter-spacing:.08em;
+    transition:.3s;
+}
+
+.gift-banner__btn:hover{
+    background:#333;
+}
+.mobile {
+    display: none !important;
+}
+.tagline_area {
+    background: #F5F5F5;
+    padding: 15px 5rem;
+}
+p.tagline_text {
+    text-align: center;
+    margin: 0;
+}
+@media(max-width:768px){
+p.tagline_text {
+    font-size: 13px;
+}
+.mobile {
+    display: block !important;
+}
+.gift-banner__wrapper {
+    padding: 5rem 5rem 5rem;
+    text-align: center;
+}
+.gift-banner__image {
+    height: auto;
+}
+.gift-banner__bg,.gift-banner__wrapper {
+    position: unset;
+}
+.desktop{
+    display: none !important;
+}
+.gift-banner{
+    height:650px;
+}
+
+.gift-banner__wrapper{
+    align-items:flex-end;
+    padding-bottom:60px;
+}
+
+.gift-banner__content h1{
+    font-size:42px;
+}
+
+.gift-banner__text{
+    font-size:16px;
+}
+.logo-part {
+    padding: 15px;
+    align-items: center;
+    text-align: center;
+    line-height: 1;
+}
+.hamburger.mobile svg.icon.icon-hamburger {
+    width: 20px;
+    font-size: 20px;
+}
+}

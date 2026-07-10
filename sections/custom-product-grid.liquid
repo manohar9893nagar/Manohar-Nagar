@@ -1,0 +1,392 @@
+{{ 'custom-product-grid.css' | asset_url | stylesheet_tag }}
+<div class="product-main-grid">
+    <h2 class="title inline-richtext">
+        {{ section.settings.title }}
+    </h2>
+    <div class="grid-item-main">
+        {%- for block in section.blocks -%} 
+            {% assign product = block.settings.product %}
+            
+            <div class="pro-item">
+                <div class="pro-image">
+                    {{
+                        product.featured_image
+                        | image_url: width: 433
+                        | image_tag:
+                        loading: 'lazy',
+                        class: 'logo-banner__image'
+                    }}
+                </div>
+                
+                <button class="open_pop item_{{ forloop.index }}" data-handle="{{ product.handle }}">+</button>
+                
+            </div>
+        {%  endfor %}
+        <div id="productPopup" class="popup">
+            <div class="popup-content">
+
+                <button class="popup-close">&times;</button>
+
+                <div class="popup-image"></div>
+                <div class="prodata">
+                <h2 class="popup-title"></h2>
+
+                <div class="popup-price"></div>
+
+                <div class="popup-description"></div>
+                </div>
+                <div class="popup-options"></div>
+
+                <button class="popup-add-cart">
+                Add To Cart <span class="button-arrow">&#8594;</span>
+                </button>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+    const popup = document.getElementById("productPopup");
+
+    const popupImage = popup.querySelector(".popup-image");
+    const popupTitle = popup.querySelector(".popup-title");
+    const popupPrice = popup.querySelector(".popup-price");
+    const popupDescription = popup.querySelector(".popup-description");
+    const popupOptions = popup.querySelector(".popup-options");
+    const addToCartBtn = popup.querySelector(".popup-add-cart");
+    const closeBtn = popup.querySelector(".popup-close");
+
+    let currentProduct = null;
+
+    // -----------------------------
+    // Open Popup
+    // -----------------------------
+    document.querySelectorAll(".open_pop").forEach(button => {
+
+        button.addEventListener("click", async function () {
+
+            const handle = this.dataset.handle;
+
+            const response = await fetch(`/products/${handle}.js`);
+            currentProduct = await response.json();
+
+            // Image
+            popupImage.innerHTML = `
+                <img src="${currentProduct.featured_image}" alt="${currentProduct.title}">
+            `;
+
+            // Title
+            popupTitle.textContent = currentProduct.title;
+
+            // Price
+            popupPrice.textContent = `$${(currentProduct.price / 100).toFixed(2)}`;
+
+            // Description
+            popupDescription.innerHTML = currentProduct.description;
+
+            // Build Options
+            buildOptions(currentProduct);
+
+            popup.classList.add("active");
+            document.body.classList.add("popup-open");
+
+        });
+
+    });
+
+    // -----------------------------
+    // Build Color & Size
+    // -----------------------------
+    function buildOptions(product) {
+
+        popupOptions.innerHTML = "";
+
+        product.options.forEach((option, index) => {
+
+            // COLOR
+            if (option.name.toLowerCase() === "color") {
+
+                let html = `
+                    <div class="option-group">
+                        <h4>${option.name}</h4>
+                        <div class="color-options">
+                `;
+
+                option.values.forEach((value, i) => {
+
+                    html += `
+                        <label class="color-swatch">
+                            <input
+                                type="radio"
+                                name="option-${index}"
+                                value="${value}"
+                                ${i === 0 ? "checked" : ""}
+                            >
+
+                            <span
+                                class="swatch"
+                                style="background:${value.toLowerCase()}"
+                                title="${value}">
+                            </span>
+
+                        </label>
+                    `;
+
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+
+                popupOptions.innerHTML += html;
+
+            }
+
+            // SIZE
+            else if (option.name.toLowerCase() === "size") {
+
+                let html = `
+                    <div class="option-group">
+                        <h4>${option.name}</h4>
+
+                        <select class="variant-select" name="option-${index}">
+                `;
+
+                option.values.forEach(value => {
+
+                    html += `
+                        <option value="${value}">
+                            ${value}
+                        </option>
+                    `;
+
+                });
+
+                html += `
+                        </select>
+                    </div>
+                `;
+
+                popupOptions.innerHTML += html;
+
+            }
+
+        });
+
+    }
+
+    // -----------------------------
+    // Get Selected Variant
+    // -----------------------------
+    function getSelectedVariant() {
+
+        const selectedOptions = [];
+
+        currentProduct.options.forEach((option, index) => {
+
+            if (option.name.toLowerCase() === "color") {
+
+                const checked = popup.querySelector(
+                    `input[name="option-${index}"]:checked`
+                );
+
+                selectedOptions.push(
+                    checked ? checked.value : ""
+                );
+
+            } else {
+
+                const select = popup.querySelector(
+                    `select[name="option-${index}"]`
+                );
+
+                selectedOptions.push(
+                    select ? select.value : ""
+                );
+
+            }
+
+        });
+
+        return currentProduct.variants.find(variant => {
+
+            return variant.options.every((value, index) => {
+
+                return value === selectedOptions[index];
+
+            });
+
+        });
+
+    }
+
+    // -----------------------------
+    // Update price on option change
+    // -----------------------------
+    popupOptions.addEventListener("change", function () {
+
+        const variant = getSelectedVariant();
+
+        if (!variant) return;
+
+        popupPrice.textContent =
+            `$${(variant.price / 100).toFixed(2)}`;
+
+    });
+
+    // -----------------------------
+    // Add To Cart
+    // -----------------------------
+    addToCartBtn.addEventListener("click", async function () {
+
+        const variant = getSelectedVariant();
+
+        if (!variant) {
+
+            alert("Please select a valid variant.");
+
+            return;
+
+        }
+
+        try {
+
+            const response = await fetch("/cart/add.js", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    id: variant.id,
+
+                    quantity: 1
+
+                })
+
+            });
+
+            if (!response.ok) {
+
+                throw new Error("Unable to add product.");
+
+            }
+
+            const item = await response.json();
+
+            console.log(item);
+
+            window.location.href = "/cart";
+
+            closePopup();
+
+            // Refresh cart if your theme supports it
+            document.dispatchEvent(new CustomEvent("cart:refresh"));
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Something went wrong.");
+
+        }
+
+    });
+
+    // -----------------------------
+    // Close Popup
+    // -----------------------------
+    closeBtn.addEventListener("click", closePopup);
+
+    popup.addEventListener("click", function (e) {
+
+        if (e.target === popup) {
+
+            closePopup();
+
+        }
+
+    });
+
+    document.addEventListener("keydown", function (e) {
+
+        if (e.key === "Escape") {
+
+            closePopup();
+
+        }
+
+    });
+
+    function closePopup() {
+
+        popup.classList.remove("active");
+
+        document.body.classList.remove("popup-open");
+
+    }
+
+});
+</script>
+{% schema %}
+{
+  "name": "Custom Product Grid",
+  "class": "section",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "default": "Tisso vison in the wild",
+      "label": "Title"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Select Product",
+      "settings": [
+        {
+            "type": "product",
+            "id": "product",
+            "label": "t:sections.featured-product.settings.product.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Product Grid",
+      "blocks": [
+        {
+          "type": "column"
+        },
+        {
+          "type": "column"
+        },
+        {
+          "type": "column"
+        },
+        {
+          "type": "column"
+        },
+        {
+          "type": "column"
+        },
+        {
+          "type": "column"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
